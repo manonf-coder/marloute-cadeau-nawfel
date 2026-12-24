@@ -24,15 +24,13 @@ Une seule épreuve est visible à la fois. Il n’y a pas d’indicateur de prog
 
 ## Règles d’erreur et de reprise
 
-- Une erreur au sudoku affiche seulement un message d’erreur et laisse Nawfel corriger sa grille.
-- Une réponse incorrecte aux mots croisés ou au QCM invalide la partie entière.
-- Pour ces autres erreurs, le jeu efface tous les choix, cases et réponses, puis affiche Marloute avec un GIF moqueur et le texte : **« Oupsi, tu as fait une erreur, tu recommences tout. »**
-- Bouton : **Bon, je retente**. Il ramène à l’accueil ; Nawfel doit ensuite saisir le mot de passe et appuyer sur **Continuer** pour refaire le parcours depuis le sudoku.
+- Toute erreur efface uniquement les réponses de l’épreuve affichée. Nawfel reste sur cette même page et peut retenter.
+- Au sudoku, la grille revient aux indices de départ ; aux mots croisés, les lettres saisies sont effacées ; au QCM, le choix de la question actuelle est effacé.
+- Les bonnes réponses et la progression des épreuves déjà réussies sont conservées.
 - Le sudoku est vérifié lorsqu’il valide la grille, pas à chaque chiffre saisi. La grille proposée doit avoir une solution unique.
 - Marloute est représentée uniquement par l’emoji 🦦.
 - Les mots croisés sont vérifiés en une fois avec un bouton **Vérifier**.
-- Dans les QCM, Nawfel choisit une réponse puis appuie sur **Valider**. Une réponse fausse déclenche la reprise complète ; une bonne réponse passe à la question suivante.
-- Les réponses correctes ne sont pas révélées sur l’écran d’erreur.
+- Dans les QCM, Nawfel choisit une réponse puis appuie sur **Valider**. Une réponse fausse efface seulement son choix courant ; une bonne réponse passe à la question suivante.
 
 ## Sudoku
 

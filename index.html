@@ -85,6 +85,7 @@
       .sudoku-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 10px; }
       .sudoku-tools .button { min-height: 42px; padding: 0 13px; border-radius: 13px; font-size: 13px; }
       .sudoku-feedback { margin: 12px 0 0; padding: 11px 14px; border-radius: 13px; background: #fff2ef; color: #8d4039; font-size: 14px; font-weight: 800; }
+      .stage-feedback { width: min(100%, 500px); margin: 0; padding: 11px 14px; border-radius: 13px; background: #fff2ef; color: #8d4039; font-size: 14px; font-weight: 800; }
       .number-pad { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; margin-top: 12px; }
       .digit { min-height: 45px; border: 1px solid var(--line); border-radius: 12px; background: #f7fbfd; color: var(--blue-deep); font-size: 17px; font-weight: 800; cursor: pointer; }
       .digit:hover, .digit.active { border-color: var(--blue); background: var(--sky); }
@@ -120,10 +121,6 @@
       .reveal { text-align: center; }
       .gift-photo { display: block; width: min(100%, 360px); max-height: 430px; object-fit: cover; margin: 20px auto; border: 5px solid white; border-radius: 25px; box-shadow: 0 12px 30px rgb(22 69 99 / 16%); }
       .big-reveal { display: inline-block; margin: 0; padding: 15px 20px; border-radius: 20px; background: #e7f6fb; color: var(--blue-deep); font-size: clamp(27px, 8vw, 42px); font-weight: 950; letter-spacing: -.04em; transform: rotate(-2deg); }
-      .error-card { text-align: center; }
-      .error-emoji { margin: 0 auto 10px; font-size: 76px; line-height: 1.1; }
-      .error-quote { max-width: 420px; margin: 10px auto 20px; padding: 15px 18px; border-radius: 18px; background: #fff2ef; color: #8d4039; font-size: 17px; font-weight: 850; line-height: 1.45; }
-
       /* Always-present mascot, small and out of the way. */
       .mascot-dock { position: fixed; z-index: 5; right: max(12px, calc((100vw - 760px) / 2)); bottom: max(10px, env(safe-area-inset-bottom)); display: flex; align-items: end; gap: 6px; pointer-events: none; }
       .mascot-emoji { display: block; font-size: clamp(54px, 15vw, 78px); line-height: 1; filter: drop-shadow(0 5px 8px rgb(20 69 93 / 15%)); pointer-events: auto; }
@@ -187,6 +184,7 @@
               <div class="crossword-grid" id="crossword-grid" role="group" aria-label="Grille de mots croisés"></div>
               <div class="cross-clue" aria-live="polite"><div class="cross-clue-label" id="active-clue-label">Définition sélectionnée</div><p class="cross-clue-text" id="active-clue-text">Choisis une case pour afficher sa définition.</p></div>
               <details><summary>Toutes les définitions</summary><div class="clue-list" id="clue-list"></div></details>
+              <p class="stage-feedback hidden" id="crossword-feedback" role="status">Il y a une erreur. La grille est effacée, tu peux retenter ici.</p>
               <button class="button full" id="check-crossword">Vérifier les mots croisés</button>
             </div>
           </div>
@@ -199,6 +197,7 @@
             <h2 class="question" id="quiz-title"></h2>
             <div class="answers" id="answers" role="radiogroup" aria-labelledby="quiz-title"></div>
             <div class="quiz-actions"><button class="button full" id="validate-answer" disabled>Valider</button></div>
+            <p class="stage-feedback hidden" id="quiz-feedback" role="status">Il y a une erreur. La réponse est effacée, retente cette question.</p>
             <p class="note">Prends le temps de réfléchir. La confiance excessive est un facteur de rechute.</p>
           </div>
         </section>
@@ -213,15 +212,6 @@
           </div>
         </section>
 
-        <section class="screen" id="error" aria-labelledby="error-title">
-          <div class="card error-card">
-            <div class="error-emoji" aria-label="Marloute la loutre">🦦</div>
-            <div class="eyebrow">Incident cérébral détecté</div>
-            <h2 id="error-title">Oupsi.</h2>
-            <p class="error-quote">Oupsi, tu as fait une erreur, tu recommences tout.</p>
-            <button class="button" id="retry-button">Bon, je retente</button>
-          </div>
-        </section>
       </main>
     </div>
 
@@ -282,14 +272,12 @@
         sudoku: "Un 9×9 pour se mettre en jambes. J’adore ta confiance.",
         crossword: "Des petits souvenirs à retrouver. Fais travailler ce joli cerveau.",
         quiz: "Master de neuroscience ? Marloute demande à voir.",
-        reveal: "J’avais une hypothèse depuis le début.",
-        error: ""
+        reveal: "J’avais une hypothèse depuis le début."
       };
 
       function showScreen(name, speak = true) {
         activeScreen = name;
         document.querySelectorAll(".screen").forEach((el) => el.classList.toggle("active", el.id === name));
-        $("mascot-dock").classList.toggle("hidden", name === "error");
         const bubble = $("mascot-bubble");
         if (speak && mascotLines[name]) {
           $("bubble-copy").textContent = mascotLines[name];
@@ -311,11 +299,6 @@
         lastCrossCell = null;
         $("notes-button").setAttribute("aria-pressed", "false");
         $("notes-button").textContent = "Notes au crayon : non";
-      }
-
-      function failRun() {
-        freshRun();
-        showScreen("error", false);
       }
 
       function startRun() {
@@ -390,6 +373,7 @@
 
       function renderCrossword() {
         crosswordValues = {};
+        $("crossword-feedback").classList.add("hidden");
         const grid = $("crossword-grid"); grid.innerHTML = "";
         const cellEntries = new Map();
         entries.forEach((entry) => entry.cells.forEach(([r,c]) => {
@@ -420,6 +404,7 @@
               lastCrossTapAt = Date.now();
             });
             input.addEventListener("input", () => {
+              $("crossword-feedback").classList.add("hidden");
               const letter = input.value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z]/g, "").slice(-1);
               input.value = letter;
               crosswordValues[key] = letter;
@@ -486,6 +471,7 @@
       function renderQuestion() {
         const item = questions[quizIndex];
         selectedAnswer = null;
+        $("quiz-feedback").classList.add("hidden");
         $("question-count").textContent = `Question ${quizIndex + 1} sur ${questions.length}`;
         $("quiz-title").textContent = item.q;
         const wrap = $("answers"); wrap.innerHTML = "";
@@ -496,6 +482,7 @@
           button.lastElementChild.textContent = answer;
           button.addEventListener("click", () => {
             selectedAnswer = index;
+            $("quiz-feedback").classList.add("hidden");
             [...wrap.children].forEach((child, i) => { child.classList.toggle("selected", i === index); child.setAttribute("aria-checked", i === index ? "true" : "false"); });
             $("validate-answer").disabled = false;
           });
@@ -514,7 +501,6 @@
           $("welcome-password").select();
         }
       });
-      $("retry-button").addEventListener("click", () => showScreen("home"));
       $("close-bubble").addEventListener("click", () => $("mascot-bubble").classList.add("hidden"));
       $("erase-button").addEventListener("click", eraseSudokuCell);
       $("undo-button").addEventListener("click", undoSudoku);
@@ -526,6 +512,15 @@
       $("check-sudoku").addEventListener("click", () => {
         const isCorrect = sudokuValues.every((row, r) => row.every((value, c) => value === Number(solution[r][c])));
         if (!isCorrect) {
+          sudokuValues = puzzle.map((row) => row.split("").map(Number));
+          sudokuNotes = Array.from({length:9}, () => Array.from({length:9}, () => []));
+          sudokuSelected = null;
+          undoStack = [];
+          notesMode = false;
+          $("notes-button").setAttribute("aria-pressed", "false");
+          $("notes-button").textContent = "Notes au crayon : non";
+          renderSudoku();
+          $("sudoku-feedback").textContent = "Il y a une erreur. La grille est effacée, tu peux retenter ici.";
           $("sudoku-feedback").classList.remove("hidden");
           return;
         }
@@ -533,12 +528,20 @@
         showScreen("crossword");
       });
       $("check-crossword").addEventListener("click", () => {
-        if (!crosswordCorrect()) return failRun();
+        if (!crosswordCorrect()) {
+          renderCrossword();
+          $("crossword-feedback").classList.remove("hidden");
+          return;
+        }
         renderQuestion(); showScreen("quiz");
       });
       $("validate-answer").addEventListener("click", () => {
         if (selectedAnswer === null) return;
-        if (selectedAnswer !== questions[quizIndex].correct) return failRun();
+        if (selectedAnswer !== questions[quizIndex].correct) {
+          renderQuestion();
+          $("quiz-feedback").classList.remove("hidden");
+          return;
+        }
         quizIndex += 1;
         if (quizIndex >= questions.length) showScreen("reveal");
         else { renderQuestion(); showScreen("quiz"); }
