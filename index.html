@@ -346,6 +346,17 @@
         if (undoStack.length > 30) undoStack.shift();
       }
 
+      function nextEmptySudokuCell(row, col) {
+        const start = row * 9 + col;
+        for (let step = 1; step <= 81; step++) {
+          const index = (start + step) % 81;
+          const nextRow = Math.floor(index / 9);
+          const nextCol = index % 9;
+          if (sudokuValues[nextRow][nextCol] === 0) return [nextRow, nextCol];
+        }
+        return [row, col];
+      }
+
       function enterSudokuDigit(n) {
         if (!sudokuSelected) return;
         $("sudoku-feedback").classList.add("hidden");
@@ -354,7 +365,11 @@
         if (notesMode) {
           const list = sudokuNotes[r][c];
           sudokuNotes[r][c] = list.includes(n) ? list.filter((x) => x !== n) : [...list, n].sort();
-        } else { sudokuValues[r][c] = n; sudokuNotes[r][c] = []; }
+        } else {
+          sudokuValues[r][c] = n;
+          sudokuNotes[r][c] = [];
+          sudokuSelected = nextEmptySudokuCell(r, c);
+        }
         renderSudoku();
       }
 

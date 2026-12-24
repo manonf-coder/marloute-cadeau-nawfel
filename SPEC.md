@@ -36,6 +36,7 @@ Une seule épreuve est visible à la fois. Il n’y a pas d’indicateur de prog
 
 - Grille classique 9×9, difficulté élevée mais résoluble.
 - Toucher une case, puis choisir un chiffre de 1 à 9 sur un pavé affiché à l’écran.
+- Après un chiffre, la sélection passe automatiquement à la prochaine case vide. En mode notes, elle ne bouge pas.
 - Fonctions **Effacer**, **Annuler** et notes au crayon facultatives.
 - Bouton de validation de la grille.
 
