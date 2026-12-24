@@ -14,7 +14,7 @@ Créer une petite appli web de Noël, à ouvrir par lien sur téléphone. Nawfel
 
 ## Parcours
 
-1. Écran d’accueil avec une courte introduction et un champ de mot de passe avant de lancer la mission.
+1. Écran d’accueil épuré : **« Joyeux Noël !! »**, le texte de Marloute, un champ **« mot de passe du cadeau »** et le bouton **« Continuer »**. Aucun aperçu des épreuves.
 2. Sudoku 9×9.
 3. Mots croisés sur des références au couple.
 4. Dix QCM de neurosciences, affichés un par un.
@@ -24,10 +24,12 @@ Une seule épreuve est visible à la fois. Il n’y a pas d’indicateur de prog
 
 ## Règles d’erreur et de reprise
 
-- Toute grille ou réponse incorrecte invalide la partie entière.
-- Le jeu efface tous les choix, cases et réponses, puis affiche Marloute avec un GIF moqueur et le texte : **« Oupsi, tu as fait une erreur, tu recommences tout. »**
-- Bouton : **Bon, je retente**. Il ramène à l’accueil ; Nawfel doit ensuite appuyer sur **Commencer** pour refaire le parcours depuis le sudoku.
+- Une erreur au sudoku affiche seulement un message d’erreur et laisse Nawfel corriger sa grille.
+- Une réponse incorrecte aux mots croisés ou au QCM invalide la partie entière.
+- Pour ces autres erreurs, le jeu efface tous les choix, cases et réponses, puis affiche Marloute avec un GIF moqueur et le texte : **« Oupsi, tu as fait une erreur, tu recommences tout. »**
+- Bouton : **Bon, je retente**. Il ramène à l’accueil ; Nawfel doit ensuite saisir le mot de passe et appuyer sur **Continuer** pour refaire le parcours depuis le sudoku.
 - Le sudoku est vérifié lorsqu’il valide la grille, pas à chaque chiffre saisi. La grille proposée doit avoir une solution unique.
+- Marloute est représentée uniquement par l’emoji 🦦.
 - Les mots croisés sont vérifiés en une fois avec un bouton **Vérifier**.
 - Dans les QCM, Nawfel choisit une réponse puis appuie sur **Valider**. Une réponse fausse déclenche la reprise complète ; une bonne réponse passe à la question suivante.
 - Les réponses correctes ne sont pas révélées sur l’écran d’erreur.
