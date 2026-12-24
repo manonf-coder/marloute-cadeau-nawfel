@@ -20,4 +20,3 @@ Puis ouvre `http://localhost:8000` dans ton navigateur.
 - Ajouter le GIF choisi pour l’écran de reprise.
 - Ajuster ou remplacer les grilles selon les souvenirs et les indices validés.
 
-Le dépôt GitHub est privé.
