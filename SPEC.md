@@ -18,7 +18,7 @@ Créer une petite appli web de Noël, à ouvrir par lien sur téléphone. Nawfel
 2. Sudoku 9×9.
 3. Mots croisés sur des références au couple.
 4. Dix QCM de neurosciences, affichés un par un.
-5. Écran de révélation avec une photo de Manon et le texte **« C’est moué, le cadeau ! »**.
+5. Écran de révélation avec une photo de Manon, **« C’est moué le cadeau »**, puis un mot doux et taquin de Noël.
 
 Une seule épreuve est visible à la fois. Il n’y a pas d’indicateur de progression général.
 
@@ -46,12 +46,16 @@ Une seule épreuve est visible à la fois. Il n’y a pas d’indicateur de prog
 - Toucher une case ouvre le clavier du téléphone ; la sélection avance à la case suivante après chaque lettre.
 - La définition de la case sélectionnée apparaît sous la grille. Une commande permet aussi de consulter toutes les définitions.
 - Vérification complète avec **Vérifier**.
-- Réponses personnelles déjà retenues : **LEGO**, **ROYAL MANSOUR**, **FJORD**, **FLÉCHETTE**.
+- Réponses : **LEGO**, **ROYAL MANSOUR**, **FJORD**, **FLÉCHETTE**, **MANON**, **NAWFEL**, **PROTÉINE**, **RESTAURANT**, et deux mots de remplissage.
 - Indices personnels provisoires :
   - LEGO — « À l’origine, une injonction ludique. »
   - ROYAL MANSOUR — « Restaurant associé à la victoire “victorieux”. »
   - FJORD — « Elle ne sait pas le prononcer mais elle a hâte d’en découvrir avec toi. »
   - FLÉCHETTE — « La pointe vaut peu au mètre, beaucoup au score »
+  - MANON — « Prénom de l’être choisi. »
+  - NAWFEL — « Prénom du pauvre être qui subit les caprices de l’être choisi. »
+  - PROTÉINE — « On calcule le quota tous les jours dans nos assiettes. »
+  - RESTAURANT — « Ce que t’as pas trouvé pour le nouvel an. »
 - Ajouter des mots courants de mots fléchés comme entrées de remplissage ; leurs définitions restent à choisir lors de la construction de la grille.
 
 ## QCM neurosciences

@@ -121,6 +121,7 @@
       .reveal { text-align: center; }
       .gift-photo { display: block; width: min(100%, 360px); max-height: 430px; object-fit: cover; margin: 20px auto; border: 5px solid white; border-radius: 25px; box-shadow: 0 12px 30px rgb(22 69 99 / 16%); }
       .big-reveal { display: inline-block; margin: 0; padding: 15px 20px; border-radius: 20px; background: #e7f6fb; color: var(--blue-deep); font-size: clamp(27px, 8vw, 42px); font-weight: 950; letter-spacing: -.04em; transform: rotate(-2deg); }
+      .reveal-note { max-width: 500px; margin: 24px auto 0; font-size: 16px; }
       /* Always-present mascot, small and out of the way. */
       .mascot-dock { position: fixed; z-index: 5; right: max(12px, calc((100vw - 760px) / 2)); bottom: max(10px, env(safe-area-inset-bottom)); display: flex; align-items: end; gap: 6px; pointer-events: none; }
       .mascot-emoji { display: block; font-size: clamp(54px, 15vw, 78px); line-height: 1; filter: drop-shadow(0 5px 8px rgb(20 69 93 / 15%)); pointer-events: auto; }
@@ -204,11 +205,9 @@
 
         <section class="screen" id="reveal" aria-labelledby="reveal-title">
           <div class="card reveal">
-            <div class="eyebrow">Dossier final · Confidentiel depuis le début</div>
-            <h2 id="reveal-title">Les résultats sont formels.</h2>
-            <p>Après une longue analyse de tes performances, Marloute a identifié le cadeau avec une précision scientifique douteuse.</p>
+            <h2 class="big-reveal" id="reveal-title">C’est moué le cadeau</h2>
             <img class="gift-photo" id="gift-photo" src="IMG_8184.jpg" alt="Manon, le cadeau de Nawfel" />
-            <p class="big-reveal">C’est moué, le cadeau !</p>
+            <p class="reveal-note">Joyeux Noël Nawfel, j’espère que ce cadeau te plaît car tu vas le garder un moment... ni remboursé ni échangé, périme bientôt malheureusement.<br><br>Plus sérieusement, merci d’être entré dans ma vie 🩷 Hâte de te retrouver !</p>
           </div>
         </section>
 
@@ -243,12 +242,16 @@
       ];
 
       const entries = [
-        { id: "fjord", answer: "FJORD", direction: "verticale", clue: "Elle ne sait pas le prononcer, mais elle a hâte d’en découvrir avec toi.", cells: [[0,0],[1,0],[2,0],[3,0],[4,0]] },
-        { id: "royal", answer: "ROYALMANSOUR", direction: "horizontale", clue: "Restaurant associé à la victoire « victorieux ».", cells: Array.from({length:12}, (_,i) => [3,i]) },
-        { id: "lego", answer: "LEGO", direction: "verticale", clue: "À l’origine, une injonction ludique.", cells: [[3,4],[4,4],[5,4],[6,4]] },
-        { id: "flechette", answer: "FLECHETTE", direction: "horizontale", clue: "La pointe vaut peu au mètre, beaucoup au score.", cells: Array.from({length:9}, (_,i) => [4,i+2]) },
-        { id: "souvenir", answer: "SOUVENIR", direction: "horizontale", clue: "Trace qu’un événement laisse dans la mémoire.", cells: Array.from({length:8}, (_,i) => [6,i+3]) },
-        { id: "vrai", answer: "VRAI", direction: "verticale", clue: "Opposé de faux.", cells: [[6,6],[7,6],[8,6],[9,6]] }
+        { id: "fjord", answer: "FJORD", direction: "horizontale", clue: "Elle ne sait pas le prononcer, mais elle a hâte d’en découvrir avec toi.", cells: Array.from({length:5}, (_,i) => [0,i+3]) },
+        { id: "royal", answer: "ROYALMANSOUR", direction: "horizontale", clue: "Restaurant associé à la victoire « victorieux ».", cells: Array.from({length:12}, (_,i) => [1,i]) },
+        { id: "lego", answer: "LEGO", direction: "horizontale", clue: "À l’origine, une injonction ludique.", cells: Array.from({length:4}, (_,i) => [2,i+4]) },
+        { id: "flechette", answer: "FLECHETTE", direction: "horizontale", clue: "La pointe vaut peu au mètre, beaucoup au score.", cells: Array.from({length:9}, (_,i) => [3,i+1]) },
+        { id: "souvenir", answer: "SOUVENIR", direction: "horizontale", clue: "Trace qu’un événement laisse dans la mémoire.", cells: Array.from({length:8}, (_,i) => [4,i+2]) },
+        { id: "vrai", answer: "VRAI", direction: "horizontale", clue: "Opposé de faux.", cells: Array.from({length:4}, (_,i) => [5,i+4]) },
+        { id: "manon", answer: "MANON", direction: "horizontale", clue: "Prénom de l’être choisi.", cells: Array.from({length:5}, (_,i) => [6,i+3]) },
+        { id: "nawfel", answer: "NAWFEL", direction: "horizontale", clue: "Prénom du pauvre être qui subit les caprices de l’être choisi.", cells: Array.from({length:6}, (_,i) => [7,i+3]) },
+        { id: "proteine", answer: "PROTEINE", direction: "horizontale", clue: "On calcule le quota tous les jours dans nos assiettes.", cells: Array.from({length:8}, (_,i) => [8,i+2]) },
+        { id: "restaurant", answer: "RESTAURANT", direction: "horizontale", clue: "Ce que t’as pas trouvé pour le nouvel an.", cells: Array.from({length:10}, (_,i) => [9,i+1]) }
       ];
 
       let activeScreen = "home";
