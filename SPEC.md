@@ -134,7 +134,7 @@ C. L’expérience prouve que le comportement naturel utilise exactement le mêm
 
 ## Éléments à fournir ou finaliser avant la version jouable
 
-- La photo finale de Manon.
+- La photo finale de Manon, stockée dans `IMG_8184.jpg` à la racine du site.
 - Le GIF moqueur de Marloute, ou une décision de créer une petite animation équivalente.
 - Le sudoku 9×9 définitif et sa solution unique.
 - La grille de mots croisés finale et ses mots de remplissage.

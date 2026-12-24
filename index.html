@@ -112,8 +112,7 @@
 
       /* Reveal and restart */
       .reveal { text-align: center; }
-      .photo-placeholder { display: grid; width: min(100%, 320px); aspect-ratio: 4 / 3; place-items: center; margin: 20px auto; padding: 24px; border: 2px dashed #88bacd; border-radius: 25px; background: linear-gradient(135deg, #e8f7fc, #f8fcfe); color: var(--blue-deep); font-weight: 750; }
-      .photo-placeholder span { display: block; margin-top: 8px; color: var(--ink-soft); font-size: 13px; font-weight: 600; }
+      .gift-photo { display: block; width: min(100%, 360px); max-height: 430px; object-fit: cover; margin: 20px auto; border: 5px solid white; border-radius: 25px; box-shadow: 0 12px 30px rgb(22 69 99 / 16%); }
       .big-reveal { display: inline-block; margin: 0; padding: 15px 20px; border-radius: 20px; background: #e7f6fb; color: var(--blue-deep); font-size: clamp(27px, 8vw, 42px); font-weight: 950; letter-spacing: -.04em; transform: rotate(-2deg); }
       .error-card { text-align: center; }
       .error-art { width: min(52vw, 220px); max-height: 230px; object-fit: contain; margin: -4px auto 10px; }
@@ -210,7 +209,7 @@
             <div class="eyebrow">Dossier final · Confidentiel depuis le début</div>
             <h2 id="reveal-title">Les résultats sont formels.</h2>
             <p>Après une longue analyse de tes performances, Marloute a identifié le cadeau avec une précision scientifique douteuse.</p>
-            <div class="photo-placeholder" id="gift-photo">Ta photo apparaîtra ici<span>Petit remplacement provisoire avant la grande révélation</span></div>
+            <img class="gift-photo" id="gift-photo" src="IMG_8184.jpg" alt="Manon, le cadeau de Nawfel" />
             <p class="big-reveal">C’est moué, le cadeau !</p>
           </div>
         </section>

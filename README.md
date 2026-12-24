@@ -12,9 +12,9 @@ python3 -m http.server 8000
 
 Puis ouvre `http://localhost:8000` dans ton navigateur.
 
-## À personnaliser
+## Contenu
 
-- Remplacer le cadre provisoire de l’écran final par la photo de Manon.
+- La révélation finale affiche la photo de Manon (`IMG_8184.jpg`).
 - Ajouter le GIF choisi pour l’écran de reprise.
 - Ajuster ou remplacer les grilles selon les souvenirs et les indices validés.
 
