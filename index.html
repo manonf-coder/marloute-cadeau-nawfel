@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#e8f5fb" />
+    <title>Marloute a une mission pour toi</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #173b57;
+        --ink-soft: #48677c;
+        --blue: #17668a;
+        --blue-deep: #124563;
+        --sky: #d7eff8;
+        --sky-light: #eef9fd;
+        --line: #c6deea;
+        --white: #fff;
+        --coral: #e88778;
+        --shadow: 0 18px 48px rgb(22 69 99 / 10%);
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-width: 320px;
+        min-height: 100vh;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 8% 12%, rgb(255 255 255 / 90%) 0 5%, transparent 28%),
+          linear-gradient(145deg, #eff9fd 0%, #dff1f8 56%, #f8fcfe 100%);
+        font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+      }
+
+      button, input { font: inherit; }
+      button { -webkit-tap-highlight-color: transparent; }
+      .page { width: min(100% - 28px, 760px); margin: 0 auto; padding: 18px 0 128px; }
+      .brand { display: flex; align-items: center; gap: 10px; padding: 3px 4px 18px; }
+      .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 14px; background: #d1edf7; font-size: 23px; }
+      .brand-name { font-size: 14px; font-weight: 850; letter-spacing: .02em; }
+      .brand-note { margin-top: 2px; color: var(--ink-soft); font-size: 12px; }
+      .card { padding: clamp(20px, 5vw, 36px); border: 1px solid rgb(255 255 255 / 85%); border-radius: 28px; background: rgb(255 255 255 / 88%); box-shadow: var(--shadow); }
+      .screen { display: none; animation: appear .24s ease-out; }
+      .screen.active { display: block; }
+      @keyframes appear { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+      h1, h2, p { margin-top: 0; }
+      h1 { margin-bottom: 12px; font-size: clamp(30px, 8vw, 48px); line-height: 1.04; letter-spacing: -.045em; }
+      h2 { margin-bottom: 8px; font-size: clamp(23px, 6vw, 32px); line-height: 1.12; letter-spacing: -.035em; }
+      p { color: var(--ink-soft); line-height: 1.55; }
+      .eyebrow { margin-bottom: 10px; color: var(--blue); font-size: 12px; font-weight: 850; letter-spacing: .11em; text-transform: uppercase; }
+      .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, 190px); align-items: center; gap: 12px; }
+      .hero-art { width: 100%; max-height: 250px; object-fit: contain; filter: drop-shadow(0 10px 12px rgb(22 69 99 / 9%)); }
+      .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 24px; }
+      .pill { padding: 8px 12px; border-radius: 999px; background: var(--sky-light); color: var(--blue-deep); font-size: 12px; font-weight: 750; }
+      .button { display: inline-flex; min-height: 52px; align-items: center; justify-content: center; gap: 8px; padding: 0 22px; border: 0; border-radius: 16px; background: var(--blue); color: white; font-weight: 800; cursor: pointer; box-shadow: 0 7px 15px rgb(23 102 138 / 19%); transition: transform .12s, background .12s; }
+      .button:hover { background: var(--blue-deep); transform: translateY(-1px); }
+      .button:active { transform: translateY(1px); }
+      .button.secondary { background: #e9f5fa; color: var(--blue-deep); box-shadow: none; border: 1px solid var(--line); }
+      .button.full { width: 100%; }
+      .button-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+      .game-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 20px; }
+      .game-intro { margin-bottom: 0; font-size: 14px; }
+      .mini-badge { flex: 0 0 auto; padding: 8px 11px; border: 1px solid var(--line); border-radius: 12px; color: var(--blue-deep); background: var(--sky-light); font-size: 12px; font-weight: 800; }
+      .note { margin: 12px 0 0; font-size: 12px; }
+
+      /* Sudoku */
+      .sudoku-wrap { width: min(100%, 520px); margin: 0 auto; }
+      .sudoku-grid { display: grid; grid-template-columns: repeat(9, 1fr); overflow: hidden; border: 2px solid var(--blue-deep); border-radius: 12px; background: white; aspect-ratio: 1; }
+      .sudoku-cell { display: grid; min-width: 0; place-items: center; padding: 0; border: 0; border-right: 1px solid #d6e5ec; border-bottom: 1px solid #d6e5ec; background: white; color: var(--ink); font-size: clamp(15px, 4vw, 25px); font-weight: 650; cursor: pointer; }
+      .sudoku-cell:nth-child(9n) { border-right: 0; }
+      .sudoku-cell:nth-child(n+73) { border-bottom: 0; }
+      .sudoku-cell.block-right { border-right: 2px solid #84adbf; }
+      .sudoku-cell.block-bottom { border-bottom: 2px solid #84adbf; }
+      .sudoku-cell.given { color: var(--blue-deep); font-weight: 900; background: #f0f8fb; }
+      .sudoku-cell.peer { background: #f3f9fc; }
+      .sudoku-cell.same { background: #e2f2f8; }
+      .sudoku-cell.selected { position: relative; z-index: 1; outline: 3px solid #5ba9ca; outline-offset: -3px; background: #d8eff8; }
+      .sudoku-cell.wrong { color: #b94d44; background: #fff0ed; }
+      .sudoku-cell.notes-cell { font-size: clamp(7px, 1.8vw, 10px); font-weight: 650; letter-spacing: -.08em; }
+      .sudoku-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 10px; }
+      .sudoku-tools .button { min-height: 42px; padding: 0 13px; border-radius: 13px; font-size: 13px; }
+      .number-pad { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; margin-top: 12px; }
+      .digit { min-height: 45px; border: 1px solid var(--line); border-radius: 12px; background: #f7fbfd; color: var(--blue-deep); font-size: 17px; font-weight: 800; cursor: pointer; }
+      .digit:hover, .digit.active { border-color: var(--blue); background: var(--sky); }
+
+      /* Crossword */
+      .crossword-layout { display: grid; justify-items: center; gap: 18px; }
+      .crossword-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; width: min(100%, 440px); padding: 7px; border-radius: 16px; background: #d6e8f0; box-shadow: inset 0 1px 2px rgb(20 69 93 / 9%); }
+      .cross-cell { position: relative; min-width: 0; aspect-ratio: 1; }
+      .cross-cell.empty { background: transparent; }
+      .cross-cell input { width: 100%; height: 100%; min-width: 0; padding: 0; border: 1px solid #bdd4df; border-radius: 5px; background: white; color: var(--ink); text-align: center; text-transform: uppercase; font-size: clamp(12px, 3.2vw, 20px); font-weight: 850; outline: 0; }
+      .cross-cell input:focus, .cross-cell.selected input { border: 2px solid #3689ad; background: #e5f6fc; }
+      .cross-cell input.shared { border-color: #83aaba; }
+      .cross-clue { width: min(100%, 500px); min-height: 76px; padding: 15px 17px; border: 1px solid var(--line); border-radius: 17px; background: #f7fbfd; }
+      .cross-clue-label { margin-bottom: 5px; color: var(--blue); font-size: 11px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+      .cross-clue-text { margin: 0; color: var(--ink); font-weight: 720; line-height: 1.4; }
+      details { width: min(100%, 500px); border: 1px solid var(--line); border-radius: 15px; background: white; }
+      summary { padding: 13px 15px; color: var(--blue-deep); font-weight: 800; cursor: pointer; }
+      .clue-list { display: grid; gap: 7px; padding: 0 11px 12px; }
+      .clue-button { padding: 10px 12px; border: 1px solid #e0edf3; border-radius: 11px; background: white; color: var(--ink-soft); text-align: left; font-size: 13px; cursor: pointer; }
+      .clue-button.selected { border-color: #79b4cb; background: #edf8fc; color: var(--ink); }
+
+      /* Quiz */
+      .question-count { margin: 0 0 8px; color: var(--blue); font-size: 12px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+      .question { margin-bottom: 20px; font-size: clamp(18px, 4.8vw, 24px); font-weight: 800; line-height: 1.35; letter-spacing: -.015em; }
+      .answers { display: grid; gap: 10px; }
+      .answer { display: flex; width: 100%; min-height: 58px; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 15px; background: white; color: var(--ink); text-align: left; line-height: 1.35; cursor: pointer; }
+      .answer:hover { background: #f5fbfd; }
+      .answer.selected { border-color: #4a9abb; background: #e5f5fb; box-shadow: inset 0 0 0 1px #4a9abb; }
+      .answer-letter { display: grid; width: 29px; height: 29px; flex: 0 0 auto; place-items: center; border-radius: 10px; background: #e8f4f9; color: var(--blue-deep); font-size: 12px; font-weight: 900; }
+      .quiz-actions { margin-top: 17px; }
+
+      /* Reveal and restart */
+      .reveal { text-align: center; }
+      .photo-placeholder { display: grid; width: min(100%, 320px); aspect-ratio: 4 / 3; place-items: center; margin: 20px auto; padding: 24px; border: 2px dashed #88bacd; border-radius: 25px; background: linear-gradient(135deg, #e8f7fc, #f8fcfe); color: var(--blue-deep); font-weight: 750; }
+      .photo-placeholder span { display: block; margin-top: 8px; color: var(--ink-soft); font-size: 13px; font-weight: 600; }
+      .big-reveal { display: inline-block; margin: 0; padding: 15px 20px; border-radius: 20px; background: #e7f6fb; color: var(--blue-deep); font-size: clamp(27px, 8vw, 42px); font-weight: 950; letter-spacing: -.04em; transform: rotate(-2deg); }
+      .error-card { text-align: center; }
+      .error-art { width: min(52vw, 220px); max-height: 230px; object-fit: contain; margin: -4px auto 10px; }
+      .error-quote { max-width: 420px; margin: 10px auto 20px; padding: 15px 18px; border-radius: 18px; background: #fff2ef; color: #8d4039; font-size: 17px; font-weight: 850; line-height: 1.45; }
+
+      /* Always-present mascot, small and out of the way. */
+      .mascot-dock { position: fixed; z-index: 5; right: max(12px, calc((100vw - 760px) / 2)); bottom: max(10px, env(safe-area-inset-bottom)); display: flex; align-items: end; gap: 6px; pointer-events: none; }
+      .mascot-img { width: clamp(58px, 17vw, 94px); height: clamp(68px, 19vw, 110px); object-fit: contain; filter: drop-shadow(0 5px 8px rgb(20 69 93 / 15%)); pointer-events: auto; }
+      .bubble { position: relative; max-width: min(65vw, 270px); margin-bottom: 42px; padding: 11px 30px 11px 14px; border: 1px solid #bddce9; border-radius: 16px 16px 16px 5px; background: white; color: var(--ink); font-size: 13px; font-weight: 720; line-height: 1.35; box-shadow: 0 7px 22px rgb(22 69 99 / 11%); pointer-events: auto; }
+      .bubble::after { position: absolute; right: -7px; bottom: 10px; width: 13px; height: 13px; border-right: 1px solid #bddce9; border-bottom: 1px solid #bddce9; background: white; content: ""; transform: rotate(-45deg); }
+      .bubble-close { position: absolute; top: 3px; right: 6px; padding: 3px; border: 0; background: transparent; color: #658396; font-size: 17px; cursor: pointer; }
+      .bubble.hidden { display: none; }
+      .mascot-dock.hidden { display: none; }
+
+      @media (max-width: 560px) {
+        .hero { grid-template-columns: minmax(0, 1fr) 116px; gap: 0; }
+        .hero-art { max-height: 170px; }
+        .card { border-radius: 23px; }
+        .brand { padding-bottom: 12px; }
+        .button-row > .button { flex: 1 1 150px; }
+        .crossword-grid { gap: 1px; padding: 5px; }
+        .cross-cell input { border-radius: 3px; }
+      }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="brand" aria-label="Marloute, mission cadeau">
+        <div class="brand-mark" aria-hidden="true">❄</div>
+        <div><div class="brand-name">MISSION CADEAU</div><div class="brand-note">Une affaire suivie par Marloute</div></div>
+      </header>
+
+      <main>
+        <section class="screen active" id="home" aria-labelledby="home-title">
+          <div class="card">
+            <div class="hero">
+              <div>
+                <div class="eyebrow">Dossier confidentiel · Noël</div>
+                <h1 id="home-title">Nawfel, ton cerveau est réquisitionné.</h1>
+                <p>Marloute a préparé une mission en plusieurs épreuves. Résous-les toutes pour accéder au dossier final. Elle prétend que c’est sérieux. Elle ment peut-être.</p>
+              </div>
+              <img class="hero-art" src="assets/marloute.png" alt="Marloute la loutre, mascotte au foulard bleu" />
+            </div>
+            <div class="pill-row" aria-label="Épreuves de la mission">
+              <span class="pill">Sudoku 9×9</span><span class="pill">Mots croisés</span><span class="pill">10 QCM cerveau</span>
+            </div>
+            <button class="button" id="start-button">Commencer <span aria-hidden="true">→</span></button>
+          </div>
+        </section>
+
+        <section class="screen" id="sudoku" aria-labelledby="sudoku-title">
+          <div class="card">
+            <div class="game-head"><div><div class="eyebrow">Épreuve 1 · Échauffement neuronal</div><h2 id="sudoku-title">Le sudoku de Marloute</h2><p class="game-intro">Complète la grille. Elle ne vérifiera ta copie qu’à la fin — quelle générosité.</p></div><div class="mini-badge">9 × 9</div></div>
+            <div class="sudoku-wrap">
+              <div class="sudoku-grid" id="sudoku-grid" role="group" aria-label="Grille de sudoku 9 par 9"></div>
+              <div class="sudoku-tools">
+                <button class="button secondary" id="erase-button">Effacer</button>
+                <button class="button secondary" id="undo-button">Annuler</button>
+                <button class="button secondary" id="notes-button" aria-pressed="false">Notes au crayon : non</button>
+              </div>
+              <div class="number-pad" id="number-pad" aria-label="Choisir un chiffre"></div>
+              <p class="note">Les cases bleutées sont les indices de départ. Le bouton <strong>Vérifier la grille</strong> la soumet en une fois.</p>
+              <div class="button-row"><button class="button full" id="check-sudoku">Vérifier la grille</button></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" id="crossword" aria-labelledby="crossword-title">
+          <div class="card">
+            <div class="game-head"><div><div class="eyebrow">Épreuve 2 · Mémoire de couple</div><h2 id="crossword-title">Les mots bien gardés</h2><p class="game-intro">Tape dans les cases, choisis tes lettres et vérifie quand toute la grille est remplie.</p></div></div>
+            <div class="crossword-layout">
+              <div class="crossword-grid" id="crossword-grid" role="group" aria-label="Grille de mots croisés"></div>
+              <div class="cross-clue" aria-live="polite"><div class="cross-clue-label" id="active-clue-label">Définition sélectionnée</div><p class="cross-clue-text" id="active-clue-text">Choisis une case pour afficher sa définition.</p></div>
+              <details><summary>Toutes les définitions</summary><div class="clue-list" id="clue-list"></div></details>
+              <button class="button full" id="check-crossword">Vérifier les mots croisés</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" id="quiz" aria-labelledby="quiz-title">
+          <div class="card">
+            <div class="eyebrow">Épreuve 3 · Interrogatoire neuronal</div>
+            <p class="question-count" id="question-count"></p>
+            <h2 class="question" id="quiz-title"></h2>
+            <div class="answers" id="answers" role="radiogroup" aria-labelledby="quiz-title"></div>
+            <div class="quiz-actions"><button class="button full" id="validate-answer" disabled>Valider</button></div>
+            <p class="note">Prends le temps de réfléchir. La confiance excessive est un facteur de rechute.</p>
+          </div>
+        </section>
+
+        <section class="screen" id="reveal" aria-labelledby="reveal-title">
+          <div class="card reveal">
+            <div class="eyebrow">Dossier final · Confidentiel depuis le début</div>
+            <h2 id="reveal-title">Les résultats sont formels.</h2>
+            <p>Après une longue analyse de tes performances, Marloute a identifié le cadeau avec une précision scientifique douteuse.</p>
+            <div class="photo-placeholder" id="gift-photo">Ta photo apparaîtra ici<span>Petit remplacement provisoire avant la grande révélation</span></div>
+            <p class="big-reveal">C’est moué, le cadeau !</p>
+          </div>
+        </section>
+
+        <section class="screen" id="error" aria-labelledby="error-title">
+          <div class="card error-card">
+            <img class="error-art" src="assets/marloute.png" alt="Marloute te regarde avec un air faussement désolé" />
+            <div class="eyebrow">Incident cérébral détecté</div>
+            <h2 id="error-title">Oupsi.</h2>
+            <p class="error-quote">Oupsi, tu as fait une erreur, tu recommences tout.</p>
+            <button class="button" id="retry-button">Bon, je retente</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <aside class="mascot-dock" id="mascot-dock" aria-label="Marloute la loutre">
+      <div class="bubble hidden" id="mascot-bubble"><button class="bubble-close" id="close-bubble" aria-label="Masquer la bulle">×</button><span id="bubble-copy"></span></div>
+      <img class="mascot-img" src="assets/marloute.png" alt="Marloute la loutre" />
+    </aside>
+
+    <script>
+      const puzzle = [
+        "800560009", "000240000", "060001000", "001826350", "000050000",
+        "050004008", "973010506", "000070200", "014000070"
+      ];
+      const solution = [
+        "842567139", "139248765", "765931842", "491826357", "628753491",
+        "357194628", "973412586", "586379214", "214685973"
+      ];
+      const questions = [
+        { q: "Dans une synapse glutamatergique, qu’est-ce qui permet au récepteur NMDA de détecter une coïncidence pré- et postsynaptique ?", a: ["Le glutamate seul ouvre le canal, quelle que soit la tension de membrane.", "Le glutamate se lie au récepteur et la dépolarisation postsynaptique lève le blocage par Mg²⁺.", "Le GABA se fixe au récepteur pendant que la cellule présynaptique se dépolarise."], correct: 1 },
+        { q: "Dans un modèle classique de LTP à la synapse CA3–CA1, quelle chaîne d’événements est la plus cohérente ?", a: ["Entrée de Ca²⁺ par les NMDA → activation de kinases dont CaMKII → renforcement de la réponse AMPA.", "Entrée de Cl⁻ par les AMPA → activation de phosphatases → augmentation de l’inhibition.", "Activation des NMDA → retrait des récepteurs AMPA → renforcement durable de la synapse."], correct: 0 },
+        { q: "Dans une forme classique de LTD dépendante des NMDA à CA1, quelle réponse est attendue ?", a: ["Une forte activation de CaMKII entraîne l’ajout d’AMPA à la synapse.", "Une entrée de Ca²⁺ active uniquement des kinases et stabilise tous les récepteurs AMPA.", "Une signalisation calcique plus modérée favorise l’action de phosphatases et le retrait d’AMPA."], correct: 2 },
+        { q: "Selon le modèle classique d’erreur de prédiction de récompense, que peut-on observer si une récompense attendue n’arrive pas ?", a: ["Une hausse phasique au moment où la récompense était prévue.", "Une baisse transitoire de l’activité dopaminergique au moment attendu.", "Aucune réponse possible, puisque le signal concerne seulement les récompenses reçues."], correct: 1 },
+        { q: "Dans un modèle computationnel classique de l’hippocampe, quelle association est la plus juste ?", a: ["Le gyrus denté contribue à séparer des représentations semblables ; CA3 peut compléter une représentation à partir d’indices partiels.", "CA3 sépare toujours les représentations ; le gyrus denté complète toujours les souvenirs incomplets.", "CA1 réalise seul ces deux opérations, sans contribution des autres sous-régions."], correct: 0 },
+        { q: "Quelle distinction décrit le mieux deux types de cellules impliquées dans la représentation spatiale ?", a: ["Les cellules de grille sont principalement hippocampiques ; les cellules de lieu sont principalement dans le cortex entorhinal.", "Les cellules de lieu répondent à des positions spécifiques ; les cellules de grille du cortex entorhinal ont des champs d’activité périodiques.", "Les deux types répondent uniquement à la direction de la tête, sans dépendre de la position."], correct: 1 },
+        { q: "Dans le modèle classique des ganglions de la base, que fait la voie directe striatale portant des récepteurs D1 ?", a: ["Elle augmente la sortie inhibitrice du GPi/SNr vers le thalamus.", "Elle inhibe le GPi/SNr, ce qui réduit son frein sur le thalamus.", "Elle inhibe directement le thalamus sans passer par les noyaux de sortie des ganglions de la base."], correct: 1 },
+        { q: "Quel changement électrique contribue à l’effet de la myéline sur la propagation du signal ?", a: ["La résistance membranaire effective augmente et la capacitance diminue.", "La résistance membranaire diminue et la capacitance augmente.", "La myéline supprime les nœuds de Ranvier et rend l’axone uniformément excitable."], correct: 0 },
+        { q: "Que mesure principalement le contraste BOLD en IRMf ?", a: ["Le nombre exact de potentiels d’action produits par chaque neurone.", "La libération de dopamine dans la région observée.", "Une réponse hémodynamique liée à l’activité cérébrale, qui reste une mesure indirecte de l’activité neuronale."], correct: 2 },
+        { q: "Une équipe active optogénétiquement une population de neurones et observe un comportement. Quelle conclusion est la plus prudente ?", a: ["Cette population est nécessaire au comportement dans toutes les situations.", "Son activation peut suffire à provoquer le comportement dans les conditions testées ; sa nécessité demanderait un test distinct.", "L’expérience prouve que le comportement naturel utilise exactement le même motif d’activité."], correct: 1 }
+      ];
+
+      const entries = [
+        { id: "fjord", answer: "FJORD", direction: "verticale", clue: "Elle ne sait pas le prononcer, mais elle a hâte d’en découvrir avec toi.", cells: [[0,0],[1,0],[2,0],[3,0],[4,0]] },
+        { id: "royal", answer: "ROYALMANSOUR", direction: "horizontale", clue: "Restaurant associé à la victoire « victorieux ».", cells: Array.from({length:12}, (_,i) => [3,i]) },
+        { id: "lego", answer: "LEGO", direction: "verticale", clue: "À l’origine, une injonction ludique.", cells: [[3,4],[4,4],[5,4],[6,4]] },
+        { id: "flechette", answer: "FLECHETTE", direction: "horizontale", clue: "La pointe vaut peu au mètre, beaucoup au score.", cells: Array.from({length:9}, (_,i) => [4,i+2]) },
+        { id: "souvenir", answer: "SOUVENIR", direction: "horizontale", clue: "Trace qu’un événement laisse dans la mémoire.", cells: Array.from({length:8}, (_,i) => [6,i+3]) },
+        { id: "vrai", answer: "VRAI", direction: "verticale", clue: "Opposé de faux.", cells: [[6,6],[7,6],[8,6],[9,6]] }
+      ];
+
+      let activeScreen = "home";
+      let sudokuValues = [];
+      let sudokuNotes = [];
+      let sudokuSelected = null;
+      let notesMode = false;
+      let undoStack = [];
+      let quizIndex = 0;
+      let selectedAnswer = null;
+      let crosswordValues = {};
+      let activeEntry = entries[0];
+      let lastCrossCell = null;
+      let lastCrossTapAt = 0;
+      let lastCrossTapKey = null;
+
+      const $ = (id) => document.getElementById(id);
+      const mascotLines = {
+        home: "Une mission en trois étapes. Statistiquement, ça va très bien se passer.",
+        sudoku: "Un 9×9 pour se mettre en jambes. J’adore ta confiance.",
+        crossword: "Des petits souvenirs à retrouver. Fais travailler ce joli cerveau.",
+        quiz: "Master de neuroscience ? Marloute demande à voir.",
+        reveal: "J’avais une hypothèse depuis le début.",
+        error: ""
+      };
+
+      function showScreen(name, speak = true) {
+        activeScreen = name;
+        document.querySelectorAll(".screen").forEach((el) => el.classList.toggle("active", el.id === name));
+        $("mascot-dock").classList.toggle("hidden", name === "error");
+        const bubble = $("mascot-bubble");
+        if (speak && mascotLines[name]) {
+          $("bubble-copy").textContent = mascotLines[name];
+          bubble.classList.remove("hidden");
+        } else bubble.classList.add("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function freshRun() {
+        sudokuValues = puzzle.map((row) => row.split("").map(Number));
+        sudokuNotes = Array.from({length:9}, () => Array.from({length:9}, () => []));
+        sudokuSelected = null;
+        notesMode = false;
+        undoStack = [];
+        quizIndex = 0;
+        selectedAnswer = null;
+        crosswordValues = {};
+        activeEntry = entries[0];
+        lastCrossCell = null;
+        $("notes-button").setAttribute("aria-pressed", "false");
+        $("notes-button").textContent = "Notes au crayon : non";
+      }
+
+      function failRun() {
+        freshRun();
+        showScreen("error", false);
+      }
+
+      function startRun() {
+        freshRun();
+        renderSudoku();
+        renderCrossword();
+        showScreen("sudoku");
+      }
+
+      function renderSudoku() {
+        const grid = $("sudoku-grid");
+        grid.innerHTML = "";
+        for (let r = 0; r < 9; r++) {
+          for (let c = 0; c < 9; c++) {
+            const value = sudokuValues[r][c];
+            const cell = document.createElement("button");
+            cell.type = "button";
+            cell.className = "sudoku-cell";
+            if (value) cell.classList.add("given");
+            if (c === 2 || c === 5) cell.classList.add("block-right");
+            if (r === 2 || r === 5) cell.classList.add("block-bottom");
+            cell.setAttribute("aria-label", `Ligne ${r+1}, colonne ${c+1}${value ? `, ${value}` : ", vide"}`);
+            cell.addEventListener("click", () => { if (!puzzle[r][c] || puzzle[r][c] === "0") { sudokuSelected = [r,c]; renderSudoku(); } });
+            const notes = sudokuNotes[r][c];
+            cell.textContent = value || (notes.length ? notes.join("") : "");
+            if (!value && notes.length) cell.classList.add("notes-cell");
+            if (sudokuSelected && sudokuSelected[0] === r && sudokuSelected[1] === c) cell.classList.add("selected");
+            if (sudokuSelected && (sudokuSelected[0] === r || sudokuSelected[1] === c || (Math.floor(sudokuSelected[0]/3) === Math.floor(r/3) && Math.floor(sudokuSelected[1]/3) === Math.floor(c/3)))) cell.classList.add("peer");
+            if (sudokuSelected && sudokuValues[sudokuSelected[0]][sudokuSelected[1]] && sudokuValues[sudokuSelected[0]][sudokuSelected[1]] === value) cell.classList.add("same");
+            grid.appendChild(cell);
+          }
+        }
+        const pad = $("number-pad");
+        pad.innerHTML = "";
+        for (let n = 1; n <= 9; n++) {
+          const button = document.createElement("button");
+          button.type = "button"; button.className = "digit"; button.textContent = n; button.setAttribute("aria-label", `Entrer ${n}`);
+          button.addEventListener("click", () => enterSudokuDigit(n));
+          pad.appendChild(button);
+        }
+      }
+
+      function saveSudokuUndo() {
+        undoStack.push({ values: sudokuValues.map((row) => [...row]), notes: sudokuNotes.map((row) => row.map((cell) => [...cell])) });
+        if (undoStack.length > 30) undoStack.shift();
+      }
+
+      function enterSudokuDigit(n) {
+        if (!sudokuSelected) return;
+        const [r,c] = sudokuSelected;
+        saveSudokuUndo();
+        if (notesMode) {
+          const list = sudokuNotes[r][c];
+          sudokuNotes[r][c] = list.includes(n) ? list.filter((x) => x !== n) : [...list, n].sort();
+        } else { sudokuValues[r][c] = n; sudokuNotes[r][c] = []; }
+        renderSudoku();
+      }
+
+      function eraseSudokuCell() {
+        if (!sudokuSelected) return;
+        const [r,c] = sudokuSelected; saveSudokuUndo(); sudokuValues[r][c] = 0; sudokuNotes[r][c] = []; renderSudoku();
+      }
+
+      function undoSudoku() {
+        const previous = undoStack.pop();
+        if (!previous) return;
+        sudokuValues = previous.values; sudokuNotes = previous.notes; renderSudoku();
+      }
+
+      function renderCrossword() {
+        crosswordValues = {};
+        const grid = $("crossword-grid"); grid.innerHTML = "";
+        const cellEntries = new Map();
+        entries.forEach((entry) => entry.cells.forEach(([r,c]) => {
+          const key = `${r},${c}`;
+          if (!cellEntries.has(key)) cellEntries.set(key, []);
+          cellEntries.get(key).push(entry);
+        }));
+        for (let r = 0; r < 10; r++) {
+          for (let c = 0; c < 12; c++) {
+            const box = document.createElement("div");
+            const key = `${r},${c}`;
+            if (!cellEntries.has(key)) { box.className = "cross-cell empty"; grid.appendChild(box); continue; }
+            box.className = "cross-cell";
+            const input = document.createElement("input");
+            input.maxLength = 1; input.inputMode = "text"; input.autocapitalize = "characters"; input.autocomplete = "off"; input.spellcheck = false;
+            input.setAttribute("aria-label", `Case ligne ${r+1}, colonne ${c+1}`);
+            input.dataset.cell = key;
+            if (cellEntries.get(key).length > 1) input.classList.add("shared");
+            input.addEventListener("focus", () => {
+              selectCrossCell(key, cellEntries);
+              lastCrossTapKey = key;
+              lastCrossTapAt = Date.now();
+            });
+            input.addEventListener("click", () => {
+              if (lastCrossTapKey === key && Date.now() - lastCrossTapAt < 200) return;
+              selectCrossCell(key, cellEntries);
+              lastCrossTapKey = key;
+              lastCrossTapAt = Date.now();
+            });
+            input.addEventListener("input", () => {
+              const letter = input.value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z]/g, "").slice(-1);
+              input.value = letter;
+              crosswordValues[key] = letter;
+              if (letter) focusNextCrossCell(key);
+            });
+            input.addEventListener("keydown", (event) => {
+              if (event.key === "Backspace" && input.value) { input.value = ""; crosswordValues[key] = ""; event.preventDefault(); }
+              else if (event.key === "ArrowRight" || event.key === "ArrowDown") { event.preventDefault(); focusNextCrossCell(key); }
+              else if (event.key === "ArrowLeft" || event.key === "ArrowUp") { event.preventDefault(); focusNextCrossCell(key, -1); }
+            });
+            box.appendChild(input); grid.appendChild(box);
+          }
+        }
+        const clueList = $("clue-list"); clueList.innerHTML = "";
+        entries.forEach((entry) => {
+          const button = document.createElement("button"); button.type = "button"; button.className = "clue-button";
+          button.textContent = `${entry.direction} · ${entry.clue}`;
+          button.addEventListener("click", () => { activeEntry = entry; updateActiveClue(); focusEntryCell(entry); });
+          button.dataset.entry = entry.id; clueList.appendChild(button);
+        });
+        updateActiveClue();
+      }
+
+      function selectCrossCell(key, cellEntries) {
+        const choices = cellEntries.get(key) || [];
+        if (!choices.length) return;
+        if (lastCrossCell === key && choices.length > 1) {
+          const currentIndex = choices.findIndex((entry) => entry.id === activeEntry.id);
+          activeEntry = choices[(currentIndex + 1) % choices.length];
+        } else if (!choices.some((entry) => entry.id === activeEntry.id)) activeEntry = choices[0];
+        lastCrossCell = key;
+        updateActiveClue(key);
+      }
+
+      function updateActiveClue(selectedKey) {
+        $("active-clue-label").textContent = activeEntry ? `Définition · ${activeEntry.direction}` : "Définition sélectionnée";
+        $("active-clue-text").textContent = activeEntry ? activeEntry.clue : "Choisis une case pour afficher sa définition.";
+        document.querySelectorAll(".clue-button").forEach((button) => button.classList.toggle("selected", button.dataset.entry === activeEntry.id));
+        document.querySelectorAll(".cross-cell input").forEach((input) => {
+          input.parentElement.classList.toggle("selected", input.dataset.cell === selectedKey || activeEntry.cells.some(([r,c]) => input.dataset.cell === `${r},${c}`));
+        });
+      }
+
+      function focusEntryCell(entry) {
+        updateActiveClue(`${entry.cells[0][0]},${entry.cells[0][1]}`);
+        const [r,c] = entry.cells[0];
+        const input = document.querySelector(`[data-cell="${r},${c}"]`);
+        if (input) input.focus();
+      }
+
+      function focusNextCrossCell(key, step = 1) {
+        if (!activeEntry) return;
+        const index = activeEntry.cells.findIndex(([r,c]) => `${r},${c}` === key);
+        const next = activeEntry.cells[index + step];
+        if (!next) return;
+        const input = document.querySelector(`[data-cell="${next[0]},${next[1]}"]`);
+        if (input) input.focus();
+      }
+
+      function crosswordCorrect() {
+        return entries.every((entry) => entry.cells.every(([r,c], i) => crosswordValues[`${r},${c}`] === entry.answer[i]));
+      }
+
+      function renderQuestion() {
+        const item = questions[quizIndex];
+        selectedAnswer = null;
+        $("question-count").textContent = `Question ${quizIndex + 1} sur ${questions.length}`;
+        $("quiz-title").textContent = item.q;
+        const wrap = $("answers"); wrap.innerHTML = "";
+        item.a.forEach((answer, index) => {
+          const button = document.createElement("button");
+          button.type = "button"; button.className = "answer"; button.setAttribute("role", "radio"); button.setAttribute("aria-checked", "false");
+          button.innerHTML = `<span class="answer-letter">${String.fromCharCode(65 + index)}</span><span></span>`;
+          button.lastElementChild.textContent = answer;
+          button.addEventListener("click", () => {
+            selectedAnswer = index;
+            [...wrap.children].forEach((child, i) => { child.classList.toggle("selected", i === index); child.setAttribute("aria-checked", i === index ? "true" : "false"); });
+            $("validate-answer").disabled = false;
+          });
+          wrap.appendChild(button);
+        });
+        $("validate-answer").disabled = true;
+      }
+
+      $("start-button").addEventListener("click", startRun);
+      $("retry-button").addEventListener("click", () => showScreen("home"));
+      $("close-bubble").addEventListener("click", () => $("mascot-bubble").classList.add("hidden"));
+      $("erase-button").addEventListener("click", eraseSudokuCell);
+      $("undo-button").addEventListener("click", undoSudoku);
+      $("notes-button").addEventListener("click", () => {
+        notesMode = !notesMode;
+        $("notes-button").setAttribute("aria-pressed", String(notesMode));
+        $("notes-button").textContent = `Notes au crayon : ${notesMode ? "oui" : "non"}`;
+      });
+      $("check-sudoku").addEventListener("click", () => {
+        const isCorrect = sudokuValues.every((row, r) => row.every((value, c) => value === Number(solution[r][c])));
+        if (!isCorrect) return failRun();
+        showScreen("crossword");
+      });
+      $("check-crossword").addEventListener("click", () => {
+        if (!crosswordCorrect()) return failRun();
+        renderQuestion(); showScreen("quiz");
+      });
+      $("validate-answer").addEventListener("click", () => {
+        if (selectedAnswer === null) return;
+        if (selectedAnswer !== questions[quizIndex].correct) return failRun();
+        quizIndex += 1;
+        if (quizIndex >= questions.length) showScreen("reveal");
+        else { renderQuestion(); showScreen("quiz"); }
+      });
+
+      freshRun();
+      renderSudoku();
+      renderCrossword();
+      showScreen("home");
+    </script>
+  </body>
+</html>
