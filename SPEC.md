@@ -43,13 +43,14 @@ Une seule épreuve est visible à la fois. Il n’y a pas d’indicateur de prog
 ## Mots croisés
 
 - Nawfel remplit directement les cases de la grille.
+- Les dix réponses se croisent réellement, avec des lettres communes entre les mots horizontaux et verticaux.
 - Toucher une case ouvre le clavier du téléphone ; la sélection avance à la case suivante après chaque lettre.
 - La définition de la case sélectionnée apparaît sous la grille. Une commande permet aussi de consulter toutes les définitions.
 - Vérification complète avec **Vérifier**.
 - Réponses : **LEGO**, **ROYAL MANSOUR**, **FJORD**, **FLÉCHETTE**, **MANON**, **NAWFEL**, **PROTÉINE**, **RESTAURANT**, et deux mots de remplissage.
 - Indices personnels provisoires :
   - LEGO — « À l’origine, une injonction ludique. »
-  - ROYAL MANSOUR — « Restaurant associé à la victoire “victorieux”. »
+  - ROYAL MANSOUR — « Lieu où c’est devenu officiel. »
   - FJORD — « Elle ne sait pas le prononcer mais elle a hâte d’en découvrir avec toi. »
   - FLÉCHETTE — « La pointe vaut peu au mètre, beaucoup au score »
   - MANON — « Prénom de l’être choisi. »

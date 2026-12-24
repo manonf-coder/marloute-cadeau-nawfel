@@ -92,7 +92,7 @@
 
       /* Crossword */
       .crossword-layout { display: grid; justify-items: center; gap: 18px; }
-      .crossword-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; width: min(100%, 440px); padding: 7px; border-radius: 16px; background: #d6e8f0; box-shadow: inset 0 1px 2px rgb(20 69 93 / 9%); }
+      .crossword-grid { display: grid; grid-template-columns: repeat(17, minmax(0, 1fr)); gap: 2px; width: min(100%, 440px); padding: 7px; border-radius: 16px; background: #d6e8f0; box-shadow: inset 0 1px 2px rgb(20 69 93 / 9%); }
       .cross-cell { position: relative; min-width: 0; aspect-ratio: 1; }
       .cross-cell.empty { background: transparent; }
       .cross-cell input { width: 100%; height: 100%; min-width: 0; padding: 0; border: 1px solid #bdd4df; border-radius: 5px; background: white; color: var(--ink); text-align: center; text-transform: uppercase; font-size: clamp(12px, 3.2vw, 20px); font-weight: 850; outline: 0; }
@@ -242,16 +242,16 @@
       ];
 
       const entries = [
-        { id: "fjord", answer: "FJORD", direction: "horizontale", clue: "Elle ne sait pas le prononcer, mais elle a hâte d’en découvrir avec toi.", cells: Array.from({length:5}, (_,i) => [0,i+3]) },
-        { id: "royal", answer: "ROYALMANSOUR", direction: "horizontale", clue: "Restaurant associé à la victoire « victorieux ».", cells: Array.from({length:12}, (_,i) => [1,i]) },
-        { id: "lego", answer: "LEGO", direction: "horizontale", clue: "À l’origine, une injonction ludique.", cells: Array.from({length:4}, (_,i) => [2,i+4]) },
-        { id: "flechette", answer: "FLECHETTE", direction: "horizontale", clue: "La pointe vaut peu au mètre, beaucoup au score.", cells: Array.from({length:9}, (_,i) => [3,i+1]) },
-        { id: "souvenir", answer: "SOUVENIR", direction: "horizontale", clue: "Trace qu’un événement laisse dans la mémoire.", cells: Array.from({length:8}, (_,i) => [4,i+2]) },
-        { id: "vrai", answer: "VRAI", direction: "horizontale", clue: "Opposé de faux.", cells: Array.from({length:4}, (_,i) => [5,i+4]) },
-        { id: "manon", answer: "MANON", direction: "horizontale", clue: "Prénom de l’être choisi.", cells: Array.from({length:5}, (_,i) => [6,i+3]) },
-        { id: "nawfel", answer: "NAWFEL", direction: "horizontale", clue: "Prénom du pauvre être qui subit les caprices de l’être choisi.", cells: Array.from({length:6}, (_,i) => [7,i+3]) },
-        { id: "proteine", answer: "PROTEINE", direction: "horizontale", clue: "On calcule le quota tous les jours dans nos assiettes.", cells: Array.from({length:8}, (_,i) => [8,i+2]) },
-        { id: "restaurant", answer: "RESTAURANT", direction: "horizontale", clue: "Ce que t’as pas trouvé pour le nouvel an.", cells: Array.from({length:10}, (_,i) => [9,i+1]) }
+        { id: "fjord", answer: "FJORD", direction: "verticale", clue: "Elle ne sait pas le prononcer, mais elle a hâte d’en découvrir avec toi.", cells: Array.from({length:5}, (_,i) => [i+5,14]) },
+        { id: "royal", answer: "ROYALMANSOUR", direction: "horizontale", clue: "Lieu où c’est devenu officiel.", cells: Array.from({length:12}, (_,i) => [7,i+5]) },
+        { id: "lego", answer: "LEGO", direction: "horizontale", clue: "À l’origine, une injonction ludique.", cells: Array.from({length:4}, (_,i) => [11,i+8]) },
+        { id: "flechette", answer: "FLECHETTE", direction: "verticale", clue: "La pointe vaut peu au mètre, beaucoup au score.", cells: Array.from({length:9}, (_,i) => [i+6,9]) },
+        { id: "souvenir", answer: "SOUVENIR", direction: "verticale", clue: "Trace qu’un événement laisse dans la mémoire.", cells: Array.from({length:8}, (_,i) => [i,16]) },
+        { id: "vrai", answer: "VRAI", direction: "verticale", clue: "Opposé de faux.", cells: Array.from({length:4}, (_,i) => [i+6,5]) },
+        { id: "manon", answer: "MANON", direction: "verticale", clue: "Prénom de l’être choisi.", cells: Array.from({length:5}, (_,i) => [i+3,12]) },
+        { id: "nawfel", answer: "NAWFEL", direction: "horizontale", clue: "Prénom du pauvre être qui subit les caprices de l’être choisi.", cells: Array.from({length:6}, (_,i) => [14,i+5]) },
+        { id: "proteine", answer: "PROTEINE", direction: "horizontale", clue: "On calcule le quota tous les jours dans nos assiettes.", cells: Array.from({length:8}, (_,i) => [9,i]) },
+        { id: "restaurant", answer: "RESTAURANT", direction: "verticale", clue: "Ce que t’as pas trouvé pour le nouvel an.", cells: Array.from({length:10}, (_,i) => [i+3,1]) }
       ];
 
       let activeScreen = "home";
@@ -399,8 +399,8 @@
           if (!cellEntries.has(key)) cellEntries.set(key, []);
           cellEntries.get(key).push(entry);
         }));
-        for (let r = 0; r < 10; r++) {
-          for (let c = 0; c < 12; c++) {
+        for (let r = 0; r < 15; r++) {
+          for (let c = 0; c < 17; c++) {
             const box = document.createElement("div");
             const key = `${r},${c}`;
             if (!cellEntries.has(key)) { box.className = "cross-cell empty"; grid.appendChild(box); continue; }
