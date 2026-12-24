@@ -2,6 +2,8 @@
 
 Mini-jeu de Noël pour Nawfel : sudoku 9×9, mots croisés, dix QCM de neurosciences et révélation finale.
 
+L’accueil demande un mot de passe avant de lancer la mission.
+
 ## Aperçu local
 
 Le projet est un site statique. Depuis ce dossier, lance un petit serveur local :

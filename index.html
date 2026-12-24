@@ -52,6 +52,11 @@
       .hero-art { width: 100%; max-height: 250px; object-fit: contain; filter: drop-shadow(0 10px 12px rgb(22 69 99 / 9%)); }
       .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 24px; }
       .pill { padding: 8px 12px; border-radius: 999px; background: var(--sky-light); color: var(--blue-deep); font-size: 12px; font-weight: 750; }
+      .password-form { display: grid; gap: 9px; max-width: 430px; margin-top: 20px; }
+      .password-label { color: var(--blue-deep); font-size: 14px; font-weight: 800; }
+      .password-input { width: 100%; min-height: 52px; padding: 0 15px; border: 1.5px solid #a9ccdb; border-radius: 15px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; }
+      .password-input:focus { outline: 3px solid #d2edf6; border-color: #3a8daf; }
+      .password-feedback { min-height: 22px; margin: 0; color: #8d4039; font-size: 14px; font-weight: 750; }
       .button { display: inline-flex; min-height: 52px; align-items: center; justify-content: center; gap: 8px; padding: 0 22px; border: 0; border-radius: 16px; background: var(--blue); color: white; font-weight: 800; cursor: pointer; box-shadow: 0 7px 15px rgb(23 102 138 / 19%); transition: transform .12s, background .12s; }
       .button:hover { background: var(--blue-deep); transform: translateY(-1px); }
       .button:active { transform: translateY(1px); }
@@ -160,7 +165,12 @@
             <div class="pill-row" aria-label="Épreuves de la mission">
               <span class="pill">Sudoku 9×9</span><span class="pill">Mots croisés</span><span class="pill">10 QCM cerveau</span>
             </div>
-            <button class="button" id="start-button">Commencer <span aria-hidden="true">→</span></button>
+            <form class="password-form" id="unlock-form">
+              <label class="password-label" for="welcome-password">Mot de passe du dossier</label>
+              <input class="password-input" id="welcome-password" type="password" autocomplete="off" required />
+              <button class="button" type="submit">Ouvrir le dossier <span aria-hidden="true">→</span></button>
+              <p class="password-feedback" id="password-feedback" aria-live="polite"></p>
+            </form>
           </div>
         </section>
 
@@ -275,6 +285,7 @@
       let lastCrossCell = null;
       let lastCrossTapAt = 0;
       let lastCrossTapKey = null;
+      const welcomePassword = "2001060519970225lol";
 
       const $ = (id) => document.getElementById(id);
       const mascotLines = {
@@ -501,7 +512,16 @@
         $("validate-answer").disabled = true;
       }
 
-      $("start-button").addEventListener("click", startRun);
+      $("unlock-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        if ($("welcome-password").value === welcomePassword) {
+          $("password-feedback").textContent = "";
+          startRun();
+        } else {
+          $("password-feedback").textContent = "Oupsi, ce n’est pas le bon mot de passe. Marloute te laisse retenter.";
+          $("welcome-password").select();
+        }
+      });
       $("retry-button").addEventListener("click", () => showScreen("home"));
       $("close-bubble").addEventListener("click", () => $("mascot-bubble").classList.add("hidden"));
       $("erase-button").addEventListener("click", eraseSudokuCell);

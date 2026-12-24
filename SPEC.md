@@ -14,7 +14,7 @@ Créer une petite appli web de Noël, à ouvrir par lien sur téléphone. Nawfel
 
 ## Parcours
 
-1. Écran d’accueil avec une courte introduction et le bouton **Commencer**.
+1. Écran d’accueil avec une courte introduction et un champ de mot de passe avant de lancer la mission.
 2. Sudoku 9×9.
 3. Mots croisés sur des références au couple.
 4. Dix QCM de neurosciences, affichés un par un.
